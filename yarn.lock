@@ -3347,12 +3347,12 @@ __metadata:
   linkType: hard
 
 "@commitlint/config-conventional@npm:^21.2.0, @commitlint/config-conventional@npm:^21.2.4":
-  version: 21.2.4
-  resolution: "@commitlint/config-conventional@npm:21.2.4"
+  version: 21.3.0
+  resolution: "@commitlint/config-conventional@npm:21.3.0"
   dependencies:
-    "@commitlint/types": ^21.2.3
+    "@commitlint/types": ^21.3.0
     conventional-changelog-conventionalcommits: ^10.0.0
-  checksum: 65d1474b70dd2d184714b7d03d9061d684a9bdef1b5c7df086acbea5a8d2f3c1901b96c92e0617ab1f2e2d8446159a06c019f97826913822557c42f19e8dab03
+  checksum: 9bb5a8df6c26fbde146c6bbebbbc8e72ed55a944cea089db63514701f1fd7fff8da0884cdbbb5f069f54da21ea0c848b005dfb209e8646e024a70c972560fdc8
   languageName: node
   linkType: hard
 
@@ -3510,6 +3510,16 @@ __metadata:
     conventional-commits-parser: ^7.0.0
     picocolors: ^1.1.1
   checksum: 0485e8e3d3507f2feb5376d0c9e965c035d5a5da6c6701de41ddddb80c88c3a0b17b40e77b91927d5e09b368dd4b403f8b98311c09f36ff1ab86c7a61b17c2f0
+  languageName: node
+  linkType: hard
+
+"@commitlint/types@npm:^21.3.0":
+  version: 21.3.0
+  resolution: "@commitlint/types@npm:21.3.0"
+  dependencies:
+    conventional-commits-parser: ^7.0.0
+    picocolors: ^1.1.1
+  checksum: 7849168cd29c11c42b4980d92d4acea2341f213d14e2f3dd2d36c35e932050e0343c735b2e057403cd4bb7fd4d8f51da6fbc1e7fc253cc843015ec4d1ba607a4
   languageName: node
   linkType: hard
 
