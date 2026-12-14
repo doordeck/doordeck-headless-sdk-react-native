@@ -28,7 +28,7 @@ After installing the package, install the pods:
 cd ios && pod install
 ```
 
-The native Doordeck SDK is pulled in automatically as a CocoaPods dependency (`DoordeckSDK`, a dynamic xcframework) and embedded into your app by CocoaPods — no extra Podfile configuration or build phases are required. The SDK works with the default static-library linkage as well as with `use_frameworks!` (both `:static` and `:dynamic`).
+The native Doordeck SDK (`DoordeckSDK`, a dynamic xcframework) is pulled in automatically: `pod install` downloads it from `cdn.doordeck.com`, checks it against a pinned checksum, and CocoaPods links and embeds it into your app — no extra Podfile configuration or build phases are required. `pod install` therefore needs network access to `cdn.doordeck.com` the first time it runs. The SDK works with the default static-library linkage as well as with `use_frameworks!` (both `:static` and `:dynamic`).
 
 ## Usage
 
