@@ -28,7 +28,9 @@ After installing the package, install the pods:
 cd ios && pod install
 ```
 
-The native Doordeck SDK (`DoordeckSDK`, a dynamic xcframework) is pulled in automatically: `pod install` downloads it from `cdn.doordeck.com`, checks it against a pinned checksum, and CocoaPods links and embeds it into your app — no extra Podfile configuration or build phases are required. `pod install` therefore needs network access to `cdn.doordeck.com` the first time it runs. The SDK works with the default static-library linkage as well as with `use_frameworks!` (both `:static` and `:dynamic`).
+The native Doordeck SDK (`DoordeckSDK`, a dynamic xcframework) is pulled in automatically: `pod install` downloads it from `cdn.doordeck.com`, checks it against a pinned checksum, and CocoaPods links and embeds it into your app — no extra Podfile configuration or build phases are required. `pod install` therefore needs network access to `cdn.doordeck.com` the first time it runs.
+
+The framework is stored inside this package's folder in `node_modules`, not in `Pods`. Run `pod install` again whenever `node_modules` is reinstalled, and if your CI caches `Pods`, either cache `node_modules/@doordeck/headless-react-native-sdk/Frameworks` alongside it or always run `pod install`. Otherwise the build fails because `DoordeckSDK.xcframework` is missing. The SDK works with the default static-library linkage as well as with `use_frameworks!` (both `:static` and `:dynamic`).
 
 ## Usage
 
