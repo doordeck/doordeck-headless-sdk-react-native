@@ -20,7 +20,12 @@ public class HeadlessReactNativeSdkImpl: NSObject {
     if let existing = doordeckSdk {
       return existing
     }
-    let initialized = try await KDoordeckFactory().initialize(sdkConfig: SdkConfig.Builder().build())
+    // SDK 2.x no longer falls back to production when no API environment is
+    // set: build() throws "API environment is required". Name it explicitly.
+    let sdkConfig = try SdkConfig.Builder()
+      .setApiEnvironment(apiEnvironment: ApiEnvironment.prod)
+      .build()
+    let initialized = try await KDoordeckFactory().initialize(sdkConfig: sdkConfig)
     doordeckSdk = initialized
     return initialized
   }
