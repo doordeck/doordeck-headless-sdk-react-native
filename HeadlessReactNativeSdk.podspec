@@ -24,10 +24,14 @@ Pod::Spec.new do |s|
   # only links — consumers crashed at launch with "dyld: Library not loaded:
   # @rpath/DoordeckSDK.framework/DoordeckSDK" unless they hand-rolled an embed
   # build phase, and static linkage was unsupported by RN's SPM integration.
-  # Version mapping: pod 0.185.0 ships the same xcframework the previous SPM pin
-  # (doordeck-headless-sdk-spm v1.128.0) pointed at. The module is still
-  # "DoordeckSDK", so `import DoordeckSDK` in the Swift bridge is unchanged.
-  s.dependency "DoordeckSDK", "0.185.0"
+  # 0.224.0 is the last DoordeckSDK pod: the SDK stopped publishing to CocoaPods
+  # after it (doordeck/doordeck-headless-sdk#520) and its 2.x line ships through
+  # SPM only (doordeck/doordeck-headless-sdk-spm). Android is on 2.x (see
+  # android/build.gradle); iOS stays here until there is a way to consume a 2.x
+  # xcframework that still embeds in every linkage mode. Moving to 2.x also needs
+  # `try` on `SdkConfig.Builder().build()` and `crypto().generateKeyPair()`,
+  # which both throw there.
+  s.dependency "DoordeckSDK", "0.224.0"
 
   # Install all React Native dependencies (React-Core, RCT-Folly, RCTRequired,
   # RCTTypeSafety, ReactCommon, codegen, New Architecture flags, etc.) via the

@@ -3,6 +3,10 @@
 ## Overview
 The `@doordeck/headless-react-native-sdk` is a lightweight React Native SDK built on top of the Doordeck SDK. This SDK provides a minimal interface for authentication and lock management, focusing on user-facing operations. It enables React Native applications to authenticate users, manage authentication tokens, retrieve lock details, and unlock devices via Doordeck's platform.
 
+## Requirements
+- React Native 0.89 or newer.
+- Android: `compileSdkVersion` 37 or newer. The native Doordeck SDK is built with Kotlin 2.4, which needs the Kotlin compiler bundled from React Native 0.89 onwards.
+
 ## Installation
 To install the SDK, ensure you have React Native set up in your project, then add the necessary dependencies:
 
