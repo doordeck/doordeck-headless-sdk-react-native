@@ -6,6 +6,7 @@ The `@doordeck/headless-react-native-sdk` is a lightweight React Native SDK buil
 ## Requirements
 - React Native 0.89 or newer.
 - Android: `compileSdkVersion` 37 or newer. The native Doordeck SDK is built with Kotlin 2.4, which needs the Kotlin compiler bundled from React Native 0.89 onwards.
+- iOS: an Apple silicon Mac for simulator builds. The native Doordeck SDK no longer ships an x86_64 simulator slice, so exclude `x86_64` when building for the simulator (`EXCLUDED_ARCHS=x86_64`).
 
 ## Installation
 To install the SDK, ensure you have React Native set up in your project, then add the necessary dependencies:
