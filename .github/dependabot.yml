@@ -31,6 +31,15 @@ updates:
     directory: "/"
     patterns: ["*"]
     multi-ecosystem-group: "weekly"
+    ignore:
+      # The example app must stay on Babel 7 for as long as React Native's
+      # Babel preset and plugins are built for it (true through 0.89). With
+      # Babel 8 the Metro dev server fails every bundle request, and CI cannot
+      # see it because the Debug builds never bundle JS. Remove this once
+      # @react-native/babel-preset supports Babel 8, and run the example to
+      # check. Minor and patch updates within Babel 7 still come through.
+      - dependency-name: "@babel/*"
+        update-types: ["version-update:semver-major"]
 
   # Ruby gems used by the example app's iOS CocoaPods tooling
   - package-ecosystem: "bundler"

@@ -2,6 +2,7 @@ package com.doordeck.headlessreactnativesdk
 
 import com.doordeck.multiplatform.sdk.KDoordeckFactory
 import com.doordeck.multiplatform.sdk.config.SdkConfig
+import com.doordeck.multiplatform.sdk.model.data.ApiEnvironment
 import com.facebook.react.BaseReactPackage
 import com.facebook.react.bridge.NativeModule
 import com.facebook.react.bridge.ReactApplicationContext
@@ -16,9 +17,15 @@ class HeadlessReactNativeSdkPackage : BaseReactPackage() {
       // bundled DoordeckContextProvider (a ContentProvider auto-registered in the
       // AAR manifest), so the bridge no longer sets it explicitly. initialize() is
       // now a suspend fun; use the blocking CompletableFuture variant here.
+      //
+      // SDK 2.x no longer falls back to production when no API environment is
+      // set: build() throws "API environment is required". Name it explicitly.
+      val sdkConfig = SdkConfig.Builder()
+        .setApiEnvironment(ApiEnvironment.PROD)
+        .build()
       HeadlessReactNativeSdkModule(
         reactContext = reactContext,
-        doordeckSdk = KDoordeckFactory.initializeAsync(SdkConfig.Builder().build()).get()
+        doordeckSdk = KDoordeckFactory.initializeAsync(sdkConfig).get()
       )
     } else {
       null

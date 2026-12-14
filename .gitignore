@@ -45,6 +45,9 @@ android.iml
 #
 example/ios/Pods
 
+# Native Doordeck SDK xcframework, downloaded by the podspec during pod install
+/Frameworks/
+
 # Ruby
 example/vendor/
 

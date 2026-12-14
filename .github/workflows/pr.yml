@@ -116,8 +116,12 @@ jobs:
         id: cocoapods-cache
         uses: actions/cache/restore@v6
         with:
+          # Frameworks/ holds the DoordeckSDK xcframework the podspec downloads
+          # during pod install. The Pods project references it in place, so it
+          # has to be restored together with Pods whenever pod install is skipped.
           path: |
             ./**/ios/Pods
+            Frameworks
           # Podfile.lock is gitignored, so key on the actual pod inputs instead —
           # a constant key would skip `pod install` forever, reusing Pods built
           # from an outdated podspec.
@@ -139,6 +143,7 @@ jobs:
         with:
           path: |
             ./**/ios/Pods
+            Frameworks
           key: ${{ steps.cocoapods-cache.outputs.cache-key }}
 
       - name: Build example for iOS

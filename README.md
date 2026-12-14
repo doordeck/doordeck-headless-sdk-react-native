@@ -3,6 +3,11 @@
 ## Overview
 The `@doordeck/headless-react-native-sdk` is a lightweight React Native SDK built on top of the Doordeck SDK. This SDK provides a minimal interface for authentication and lock management, focusing on user-facing operations. It enables React Native applications to authenticate users, manage authentication tokens, retrieve lock details, and unlock devices via Doordeck's platform.
 
+## Requirements
+- React Native 0.89 or newer.
+- Android: `compileSdkVersion` 37 or newer. The native Doordeck SDK is built with Kotlin 2.4, which needs the Kotlin compiler bundled from React Native 0.89 onwards.
+- iOS: an Apple silicon Mac for simulator builds. The native Doordeck SDK no longer ships an x86_64 simulator slice, so exclude `x86_64` when building for the simulator (`EXCLUDED_ARCHS=x86_64`).
+
 ## Installation
 To install the SDK, ensure you have React Native set up in your project, then add the necessary dependencies:
 
@@ -23,7 +28,9 @@ After installing the package, install the pods:
 cd ios && pod install
 ```
 
-The native Doordeck SDK is pulled in automatically as a CocoaPods dependency (`DoordeckSDK`, a dynamic xcframework) and embedded into your app by CocoaPods — no extra Podfile configuration or build phases are required. The SDK works with the default static-library linkage as well as with `use_frameworks!` (both `:static` and `:dynamic`).
+The native Doordeck SDK (`DoordeckSDK`, a dynamic xcframework) is pulled in automatically: `pod install` downloads it from `cdn.doordeck.com`, checks it against a pinned checksum, and CocoaPods links and embeds it into your app — no extra Podfile configuration or build phases are required. `pod install` therefore needs network access to `cdn.doordeck.com` the first time it runs.
+
+The framework is stored inside this package's folder in `node_modules`, not in `Pods`. Run `pod install` again whenever `node_modules` is reinstalled, and if your CI caches `Pods`, either cache `node_modules/@doordeck/headless-react-native-sdk/Frameworks` alongside it or always run `pod install`. Otherwise the build fails because `DoordeckSDK.xcframework` is missing. The SDK works with the default static-library linkage as well as with `use_frameworks!` (both `:static` and `:dynamic`).
 
 ## Usage
 

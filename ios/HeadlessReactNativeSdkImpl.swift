@@ -20,7 +20,12 @@ public class HeadlessReactNativeSdkImpl: NSObject {
     if let existing = doordeckSdk {
       return existing
     }
-    let initialized = try await KDoordeckFactory().initialize(sdkConfig: SdkConfig.Builder().build())
+    // SDK 2.x no longer falls back to production when no API environment is
+    // set: build() throws "API environment is required". Name it explicitly.
+    let sdkConfig = try SdkConfig.Builder()
+      .setApiEnvironment(apiEnvironment: ApiEnvironment.prod)
+      .build()
+    let initialized = try await KDoordeckFactory().initialize(sdkConfig: sdkConfig)
     doordeckSdk = initialized
     return initialized
   }
@@ -38,7 +43,7 @@ public class HeadlessReactNativeSdkImpl: NSObject {
     Task {
       do {
         let sdk = try await self.sdk()
-        self.setKeyPairIfNeeded(sdk)
+        try self.setKeyPairIfNeeded(sdk)
         _ = try await sdk.accountless().login(email: email, password: password)
         try await self.respondNeedsVerification(sdk, resolver)
       } catch {
@@ -55,7 +60,7 @@ public class HeadlessReactNativeSdkImpl: NSObject {
     Task {
       do {
         let sdk = try await self.sdk()
-        self.setKeyPairIfNeeded(sdk)
+        try self.setKeyPairIfNeeded(sdk)
         sdk.contextManager().setCloudAuthToken(token: authToken)
         try await self.respondNeedsVerification(sdk, resolver)
       } catch {
@@ -177,9 +182,9 @@ public class HeadlessReactNativeSdkImpl: NSObject {
     }
   }
 
-  private func setKeyPairIfNeeded(_ sdk: Doordeck) {
+  private func setKeyPairIfNeeded(_ sdk: Doordeck) throws {
     if (!sdk.contextManager().isKeyPairValid()) {
-      let newKeyPair = sdk.crypto().generateKeyPair()
+      let newKeyPair = try sdk.crypto().generateKeyPair()
       sdk.contextManager().setKeyPair(publicKey: newKeyPair.public_, privateKey: newKeyPair.private_)
     }
   }
