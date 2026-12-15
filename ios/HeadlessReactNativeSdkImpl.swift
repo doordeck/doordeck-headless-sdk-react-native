@@ -22,8 +22,9 @@ public class HeadlessReactNativeSdkImpl: NSObject {
     }
     // SDK 2.x no longer falls back to production when no API environment is
     // set: build() throws "API environment is required". Name it explicitly.
+    let apiEnvironment = try HeadlessReactNativeSdkImpl.apiEnvironment()
     let sdkConfig = try SdkConfig.Builder()
-      .setApiEnvironment(apiEnvironment: ApiEnvironment.prod)
+      .setApiEnvironment(apiEnvironment: apiEnvironment)
       .build()
     let initialized = try await KDoordeckFactory().initialize(sdkConfig: sdkConfig)
     doordeckSdk = initialized
@@ -195,6 +196,23 @@ public class HeadlessReactNativeSdkImpl: NSObject {
   ) async throws {
     let response = try await sdk.helper().assistedRegisterEphemeralKey(publicKey: nil, privateKey: nil)
     resolver(response.toNativeMap())
+  }
+
+  /// The API environment named by the app's `DoordeckApiEnvironment` Info.plist
+  /// key (DEV, STAGING or PROD), or PROD when the app sets none.
+  private static func apiEnvironment() throws -> ApiEnvironment {
+    let key = "DoordeckApiEnvironment"
+    guard let value = Bundle.main.object(forInfoDictionaryKey: key) as? String,
+          !value.trimmingCharacters(in: .whitespaces).isEmpty else {
+      return .prod
+    }
+    switch value.trimmingCharacters(in: .whitespaces).uppercased() {
+    case "DEV": return .dev
+    case "STAGING": return .staging
+    case "PROD": return .prod
+    default:
+      throw makeError("Unknown \(key) \"\(value)\", expected one of DEV, STAGING, PROD")
+    }
   }
 
   private static func makeError(_ message: String) -> NSError {

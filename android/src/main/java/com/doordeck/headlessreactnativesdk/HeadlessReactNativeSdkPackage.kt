@@ -1,5 +1,7 @@
 package com.doordeck.headlessreactnativesdk
 
+import android.content.Context
+import android.content.pm.PackageManager
 import com.doordeck.multiplatform.sdk.KDoordeckFactory
 import com.doordeck.multiplatform.sdk.config.SdkConfig
 import com.doordeck.multiplatform.sdk.model.data.ApiEnvironment
@@ -21,7 +23,7 @@ class HeadlessReactNativeSdkPackage : BaseReactPackage() {
       // SDK 2.x no longer falls back to production when no API environment is
       // set: build() throws "API environment is required". Name it explicitly.
       val sdkConfig = SdkConfig.Builder()
-        .setApiEnvironment(ApiEnvironment.PROD)
+        .setApiEnvironment(apiEnvironment(reactContext))
         .build()
       HeadlessReactNativeSdkModule(
         reactContext = reactContext,
@@ -45,5 +47,26 @@ class HeadlessReactNativeSdkPackage : BaseReactPackage() {
       )
       moduleInfos
     }
+  }
+
+  /**
+   * The API environment named by the app's `com.doordeck.headless.sdk.API_ENVIRONMENT`
+   * manifest meta-data (DEV, STAGING or PROD), or PROD when the app sets none.
+   */
+  private fun apiEnvironment(context: Context): ApiEnvironment {
+    @Suppress("DEPRECATION") // The ApplicationInfoFlags overload needs API 33; minSdk is 30.
+    val metaData = context.packageManager
+      .getApplicationInfo(context.packageName, PackageManager.GET_META_DATA)
+      .metaData
+    val value = metaData?.getString(API_ENVIRONMENT_META_DATA) ?: return ApiEnvironment.PROD
+    return ApiEnvironment.entries.firstOrNull { it.name.equals(value.trim(), ignoreCase = true) }
+      ?: throw IllegalArgumentException(
+        "Unknown $API_ENVIRONMENT_META_DATA \"$value\", expected one of " +
+          ApiEnvironment.entries.joinToString { it.name }
+      )
+  }
+
+  private companion object {
+    const val API_ENVIRONMENT_META_DATA = "com.doordeck.headless.sdk.API_ENVIRONMENT"
   }
 }

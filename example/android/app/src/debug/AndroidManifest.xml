@@ -5,5 +5,11 @@
     <application
         android:usesCleartextTraffic="true"
         tools:targetApi="28"
-        tools:ignore="GoogleAppIndexingWarning"/>
+        tools:ignore="GoogleAppIndexingWarning">
+        <!-- Debug builds of the example talk to the Doordeck staging API; release
+             builds set nothing and use production, the SDK's default. -->
+        <meta-data
+            android:name="com.doordeck.headless.sdk.API_ENVIRONMENT"
+            android:value="STAGING" />
+    </application>
 </manifest>
