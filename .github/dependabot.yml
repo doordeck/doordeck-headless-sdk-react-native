@@ -40,6 +40,22 @@ updates:
       # check. Minor and patch updates within Babel 7 still come through.
       - dependency-name: "@babel/*"
         update-types: ["version-update:semver-major"]
+      # ESLint 10 is not supported by React Native's lint config yet.
+      # @react-native/eslint-config (0.89.0) peer-depends on eslint ^8 || ^9,
+      # and the plugins it bundles (eslint-plugin-react, -react-native,
+      # -ft-flow) stop at 9 too; eslint-plugin-eslint-comments calls an API
+      # ESLint 10 removed. Remove this once @react-native/eslint-config's
+      # peer range includes ^10, and check that `yarn lint` passes.
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      # TypeScript 7 breaks `yarn lint`: typescript-eslint (a dependency of
+      # @react-native/eslint-config) peer-depends on typescript <6.1.0 and
+      # throws on load with 7.0. Remove this once the typescript-eslint that
+      # React Native's config resolves supports TypeScript 7
+      # (https://github.com/typescript-eslint/typescript-eslint/issues/10940),
+      # and check that `yarn lint` and `yarn typecheck` pass.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
 
   # Ruby gems used by the example app's iOS CocoaPods tooling
   - package-ecosystem: "bundler"
