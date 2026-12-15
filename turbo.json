@@ -7,15 +7,20 @@
       "env": ["ORG_GRADLE_PROJECT_newArchEnabled"],
       "inputs": [
         "package.json",
-        "android",
-        "!android/build",
-        "src/*.ts",
-        "src/*.tsx",
-        "example/package.json",
-        "example/android",
-        "!example/android/.gradle",
-        "!example/android/build",
-        "!example/android/app/build"
+        "react-native.config.js",
+        "android/**",
+        "!android/.gradle/**",
+        "!android/build/**",
+        "!android/app/build/**",
+        "!android/app/.cxx/**",
+        "$TURBO_ROOT$/package.json",
+        "$TURBO_ROOT$/react-native.config.js",
+        "$TURBO_ROOT$/src/**",
+        "$TURBO_ROOT$/android/**",
+        "!$TURBO_ROOT$/android/build/**",
+        "!$TURBO_ROOT$/android/.gradle/**",
+        "!$TURBO_ROOT$/android/.cxx/**",
+        "!$TURBO_ROOT$/android/generated/**"
       ],
       "outputs": []
     },
@@ -23,14 +28,18 @@
       "env": ["RCT_NEW_ARCH_ENABLED", "USE_FRAMEWORKS"],
       "inputs": [
         "package.json",
-        "*.podspec",
-        "ios",
-        "src/*.ts",
-        "src/*.tsx",
-        "example/package.json",
-        "example/ios",
-        "!example/ios/build",
-        "!example/ios/Pods"
+        "react-native.config.js",
+        "ios/**",
+        "!ios/build/**",
+        "!ios/Pods/**",
+        "!ios/Podfile.lock",
+        "!ios/.xcode.env.local",
+        "$TURBO_ROOT$/package.json",
+        "$TURBO_ROOT$/react-native.config.js",
+        "$TURBO_ROOT$/src/**",
+        "$TURBO_ROOT$/*.podspec",
+        "$TURBO_ROOT$/ios/**",
+        "!$TURBO_ROOT$/ios/generated/**"
       ],
       "outputs": []
     }
