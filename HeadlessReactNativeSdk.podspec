@@ -5,8 +5,8 @@ package = JSON.parse(File.read(File.join(__dir__, "package.json")))
 # Native Doordeck SDK for iOS. Keep the version in step with doordeckSdkVersion
 # in android/build.gradle. The checksum is the SHA-256 of the zip, the same value
 # doordeck-headless-sdk-spm publishes as `checksum` in its Package.swift.
-doordeck_sdk_version = "2.15.0"
-doordeck_sdk_sha256 = "af4bbf294390724efe2cf3ad7cc836ac2cb1bf1276ae1126fe794cbc256d9998"
+doordeck_sdk_version = "2.16.0"
+doordeck_sdk_sha256 = "7ffaaacaabca0c3a8224ceca9dc42063c08f464868a04b31af2549a884b3bc78"
 doordeck_sdk_url = "https://cdn.doordeck.com/xcframework/v#{doordeck_sdk_version}/DoordeckSDK.xcframework.zip"
 # Relative to this file. Outside ios/ so the framework's headers are not swept
 # into source_files, and not listed in package.json "files", so never published.

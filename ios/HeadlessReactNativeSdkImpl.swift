@@ -9,25 +9,74 @@ import Foundation
 import React
 import DoordeckSDK
 
+/// The one initialized Doordeck SDK of this process, shared by every module instance.
+///
+/// React Native creates a new module, and so a new `HeadlessReactNativeSdkImpl`, on every JS
+/// reload or React instance recreation, and the SDK throws "already been initialized" when it
+/// is initialized twice in one process.
+final class DoordeckSdkHolder: @unchecked Sendable {
+  static let shared = DoordeckSdkHolder()
+
+  private let lock = NSLock()
+  private var environment: ApiEnvironment?
+  // The task rather than its result, so concurrent first calls share one initialization.
+  private var initialization: Task<Doordeck, Error>?
+
+  func sdk(for environment: ApiEnvironment) async throws -> Doordeck {
+    let task = initialization(for: environment)
+    do {
+      return try await task.value
+    } catch {
+      forget(task)
+      throw error
+    }
+  }
+
+  private func initialization(for environment: ApiEnvironment) -> Task<Doordeck, Error> {
+    lock.lock()
+    defer { lock.unlock() }
+    if let initialization, self.environment == environment {
+      return initialization
+    }
+    let previous = initialization
+    let task = Task<Doordeck, Error> {
+      if let previous {
+        // Not reachable while the environment comes from Info.plist, which only changes with
+        // a new process. Kept so another environment re-initializes rather than being ignored.
+        _ = try? await previous.value
+        try await KDoordeckFactory().release()
+      }
+      // SDK 2.x no longer falls back to production when no API environment is
+      // set: build() throws "API environment is required". Name it explicitly.
+      let sdkConfig = try SdkConfig.Builder()
+        .setApiEnvironment(apiEnvironment: environment)
+        .build()
+      return try await KDoordeckFactory().initialize(sdkConfig: sdkConfig)
+    }
+    initialization = task
+    self.environment = environment
+    return task
+  }
+
+  /// Drops a failed initialization so that the next call tries again.
+  private func forget(_ task: Task<Doordeck, Error>) {
+    lock.lock()
+    defer { lock.unlock() }
+    if initialization == task {
+      initialization = nil
+      environment = nil
+    }
+  }
+}
+
 @objc(HeadlessReactNativeSdkImpl)
 public class HeadlessReactNativeSdkImpl: NSObject {
 
-  // The Doordeck SDK is now initialized through an async/throwing factory, which
-  // cannot run in `init()`. Initialize it lazily on first use and cache it.
-  private var doordeckSdk: Doordeck?
-
+  // The Doordeck SDK is initialized through an async/throwing factory, which
+  // cannot run in `init()`. It is initialized on first use and shared through
+  // DoordeckSdkHolder.
   private func sdk() async throws -> Doordeck {
-    if let existing = doordeckSdk {
-      return existing
-    }
-    // SDK 2.x no longer falls back to production when no API environment is
-    // set: build() throws "API environment is required". Name it explicitly.
-    let sdkConfig = try SdkConfig.Builder()
-      .setApiEnvironment(apiEnvironment: ApiEnvironment.prod)
-      .build()
-    let initialized = try await KDoordeckFactory().initialize(sdkConfig: sdkConfig)
-    doordeckSdk = initialized
-    return initialized
+    try await DoordeckSdkHolder.shared.sdk(for: HeadlessReactNativeSdkImpl.apiEnvironment())
   }
 
   /**
@@ -195,6 +244,29 @@ public class HeadlessReactNativeSdkImpl: NSObject {
   ) async throws {
     let response = try await sdk.helper().assistedRegisterEphemeralKey(publicKey: nil, privateKey: nil)
     resolver(response.toNativeMap())
+  }
+
+  /// The API environment named by the app's `DoordeckApiEnvironment` Info.plist
+  /// key (DEV, STAGING or PROD), or PROD when the app sets none or leaves it blank.
+  private static func apiEnvironment() throws -> ApiEnvironment {
+    let key = "DoordeckApiEnvironment"
+    guard let raw = Bundle.main.object(forInfoDictionaryKey: key) else {
+      return .prod
+    }
+    guard let value = raw as? String else {
+      throw makeError("\(key) must be a string, one of DEV, STAGING, PROD, but is \"\(raw)\"")
+    }
+    let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+    if trimmed.isEmpty {
+      return .prod
+    }
+    switch trimmed.uppercased() {
+    case "DEV": return .dev
+    case "STAGING": return .staging
+    case "PROD": return .prod
+    default:
+      throw makeError("Unknown \(key) \"\(value)\", expected one of DEV, STAGING, PROD")
+    }
   }
 
   private static func makeError(_ message: String) -> NSError {

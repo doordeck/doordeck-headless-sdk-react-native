@@ -5,7 +5,15 @@ The `@doordeck/headless-react-native-sdk` is a lightweight React Native SDK buil
 
 ## Requirements
 - React Native 0.89 or newer.
-- Android: `compileSdkVersion` 37 or newer. The native Doordeck SDK is built with Kotlin 2.4, which needs the Kotlin compiler bundled from React Native 0.89 onwards.
+- Android: `compileSdkVersion` 37 or newer, and the Kotlin Gradle plugin 2.4.10 or newer. The native Doordeck SDK is built with Kotlin 2.5, which the Kotlin 2.3 compiler bundled with React Native 0.89 cannot read, so name a newer plugin in your app's `android/build.gradle` (the example uses 2.5.0):
+
+  ```groovy
+  buildscript {
+      dependencies {
+          classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.5.0")
+      }
+  }
+  ```
 - iOS: an Apple silicon Mac for simulator builds. The native Doordeck SDK no longer ships an x86_64 simulator slice, so exclude `x86_64` when building for the simulator (`EXCLUDED_ARCHS=x86_64`).
 
 ## Installation
@@ -31,6 +39,26 @@ cd ios && pod install
 The native Doordeck SDK (`DoordeckSDK`, a dynamic xcframework) is pulled in automatically: `pod install` downloads it from `cdn.doordeck.com`, checks it against a pinned checksum, and CocoaPods links and embeds it into your app — no extra Podfile configuration or build phases are required. `pod install` therefore needs network access to `cdn.doordeck.com` the first time it runs.
 
 The framework is stored inside this package's folder in `node_modules`, not in `Pods`. Run `pod install` again whenever `node_modules` is reinstalled, and if your CI caches `Pods`, either cache `node_modules/@doordeck/headless-react-native-sdk/Frameworks` alongside it or always run `pod install`. Otherwise the build fails because `DoordeckSDK.xcframework` is missing. The SDK works with the default static-library linkage as well as with `use_frameworks!` (both `:static` and `:dynamic`).
+
+### API environment
+The SDK talks to the Doordeck production API unless your app names another environment (`DEV`, `STAGING` or `PROD`) in its native configuration. An empty value counts as not set. An unknown value, or one that is not a string, is reported as an error that names the accepted values, rather than falling back to production.
+
+On Android, add a `meta-data` entry to the `<application>` element of your app's `AndroidManifest.xml` (a `src/debug` manifest limits it to debug builds):
+
+```xml
+<meta-data
+    android:name="com.doordeck.headless.sdk.API_ENVIRONMENT"
+    android:value="STAGING" />
+```
+
+On iOS, add the `DoordeckApiEnvironment` key to your app's `Info.plist`:
+
+```xml
+<key>DoordeckApiEnvironment</key>
+<string>STAGING</string>
+```
+
+The example app uses `STAGING` in debug builds and production in release builds.
 
 ## Usage
 

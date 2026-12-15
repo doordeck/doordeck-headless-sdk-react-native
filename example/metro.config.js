@@ -26,14 +26,16 @@ module.exports = mergeConfig(getDefaultConfig(__dirname), {
           )
       )
     ),
-    extraNodeModules: {
-      // The library itself isn't installed under node_modules; resolve it
-      // straight to the workspace root so the example always uses live source.
-      [pkg.name]: root,
-      ...peerModules.reduce((acc, name) => {
-        acc[name] = path.join(__dirname, 'node_modules', name);
-        return acc;
-      }, {}),
-    },
+    extraNodeModules: peerModules.reduce((acc, name) => {
+      acc[name] = path.join(__dirname, 'node_modules', name);
+      return acc;
+    }, {}),
+    // The library itself isn't installed under node_modules. Resolve it to its
+    // source entry, so the example always uses live source and does not need
+    // a `yarn prepare` build of lib/ first.
+    resolveRequest: (context, moduleName, platform) =>
+      moduleName === pkg.name
+        ? { type: 'sourceFile', filePath: path.join(root, pkg.source) }
+        : context.resolveRequest(context, moduleName, platform),
   },
 });
