@@ -41,7 +41,7 @@ The native Doordeck SDK (`DoordeckSDK`, a dynamic xcframework) is pulled in auto
 The framework is stored inside this package's folder in `node_modules`, not in `Pods`. Run `pod install` again whenever `node_modules` is reinstalled, and if your CI caches `Pods`, either cache `node_modules/@doordeck/headless-react-native-sdk/Frameworks` alongside it or always run `pod install`. Otherwise the build fails because `DoordeckSDK.xcframework` is missing. The SDK works with the default static-library linkage as well as with `use_frameworks!` (both `:static` and `:dynamic`).
 
 ### API environment
-The SDK talks to the Doordeck production API unless your app names another environment (`DEV`, `STAGING` or `PROD`) in its native configuration. An unknown value is reported as an error that names the accepted values, rather than falling back to production.
+The SDK talks to the Doordeck production API unless your app names another environment (`DEV`, `STAGING` or `PROD`) in its native configuration. An empty value counts as not set. An unknown value, or one that is not a string, is reported as an error that names the accepted values, rather than falling back to production.
 
 On Android, add a `meta-data` entry to the `<application>` element of your app's `AndroidManifest.xml` (a `src/debug` manifest limits it to debug builds):
 

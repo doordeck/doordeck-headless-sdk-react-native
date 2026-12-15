@@ -51,22 +51,31 @@ class HeadlessReactNativeSdkPackage : BaseReactPackage() {
 
   /**
    * The API environment named by the app's `com.doordeck.headless.sdk.API_ENVIRONMENT`
-   * manifest meta-data (DEV, STAGING or PROD), or PROD when the app sets none.
+   * manifest meta-data (DEV, STAGING or PROD), or PROD when the app sets none or leaves it blank.
    */
+  @Suppress("DEPRECATION")
   private fun apiEnvironment(context: Context): ApiEnvironment {
-    @Suppress("DEPRECATION") // The ApplicationInfoFlags overload needs API 33; minSdk is 30.
+    // The ApplicationInfoFlags overload needs API 33; minSdk is 30.
     val metaData = context.packageManager
       .getApplicationInfo(context.packageName, PackageManager.GET_META_DATA)
       .metaData
-    val value = metaData?.getString(API_ENVIRONMENT_META_DATA) ?: return ApiEnvironment.PROD
+    // Bundle.get, unlike getString, tells a value that is not a string (android:value="1")
+    // from a missing key.
+    val raw = metaData?.get(API_ENVIRONMENT_META_DATA) ?: return ApiEnvironment.PROD
+    val value = raw as? String
+      ?: throw IllegalArgumentException(
+        "$API_ENVIRONMENT_META_DATA must be a string, one of $ACCEPTED_ENVIRONMENTS, " +
+          "but is ${raw::class.java.simpleName} \"$raw\""
+      )
+    if (value.isBlank()) return ApiEnvironment.PROD
     return ApiEnvironment.entries.firstOrNull { it.name.equals(value.trim(), ignoreCase = true) }
       ?: throw IllegalArgumentException(
-        "Unknown $API_ENVIRONMENT_META_DATA \"$value\", expected one of " +
-          ApiEnvironment.entries.joinToString { it.name }
+        "Unknown $API_ENVIRONMENT_META_DATA \"$value\", expected one of $ACCEPTED_ENVIRONMENTS"
       )
   }
 
   private companion object {
     const val API_ENVIRONMENT_META_DATA = "com.doordeck.headless.sdk.API_ENVIRONMENT"
+    val ACCEPTED_ENVIRONMENTS = ApiEnvironment.entries.joinToString { it.name }
   }
 }

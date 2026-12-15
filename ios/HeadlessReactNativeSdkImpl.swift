@@ -199,14 +199,20 @@ public class HeadlessReactNativeSdkImpl: NSObject {
   }
 
   /// The API environment named by the app's `DoordeckApiEnvironment` Info.plist
-  /// key (DEV, STAGING or PROD), or PROD when the app sets none.
+  /// key (DEV, STAGING or PROD), or PROD when the app sets none or leaves it blank.
   private static func apiEnvironment() throws -> ApiEnvironment {
     let key = "DoordeckApiEnvironment"
-    guard let value = Bundle.main.object(forInfoDictionaryKey: key) as? String,
-          !value.trimmingCharacters(in: .whitespaces).isEmpty else {
+    guard let raw = Bundle.main.object(forInfoDictionaryKey: key) else {
       return .prod
     }
-    switch value.trimmingCharacters(in: .whitespaces).uppercased() {
+    guard let value = raw as? String else {
+      throw makeError("\(key) must be a string, one of DEV, STAGING, PROD, but is \"\(raw)\"")
+    }
+    let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+    if trimmed.isEmpty {
+      return .prod
+    }
+    switch trimmed.uppercased() {
     case "DEV": return .dev
     case "STAGING": return .staging
     case "PROD": return .prod
