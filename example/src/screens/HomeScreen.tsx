@@ -1,5 +1,5 @@
-import React from 'react';
-import { Button, ScrollView, View } from 'react-native';
+import React, { useState } from 'react';
+import { Button, ScrollView, Text, View } from 'react-native';
 import type { StackNavigationProp } from '@react-navigation/stack';
 import type { RootStackParamList } from '../navigation/AppNavigator';
 import styles from '../styles/styles';
@@ -12,6 +12,16 @@ interface HomeScreenProps {
 }
 
 const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
+  const [logoutResult, setLogoutResult] = useState<string>();
+
+  const handleLogout = () => {
+    setLogoutResult(undefined);
+
+    logout()
+      .then(() => setLogoutResult('Logged out'))
+      .catch((err) => setLogoutResult(`Error: ${String(err)}`));
+  };
+
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContainer}>
@@ -36,12 +46,12 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
           title="Unlock device"
           onPress={() => navigation.navigate('UnlockDevice')}
         />
-        <Button
-          title="Logout"
-          onPress={() => {
-            logout();
-          }}
-        />
+        <Button title="Logout" onPress={handleLogout} />
+        {logoutResult && (
+          <Text style={styles.resultNeedsVerificationOrError}>
+            {logoutResult}
+          </Text>
+        )}
       </ScrollView>
     </View>
   );
